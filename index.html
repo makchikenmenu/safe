@@ -1,170 +1,176 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Мои Деньги">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/10433/10433048.png">
-    <title>MoneyMoree</title>
+    <title>SafePass Pro</title>
     <style>
         :root {
-            --ios-blue: #007aff; --ios-green: #34c759; --ios-red: #ff3b30; --ios-gray: #8e8e93;
-            --bg: #f2f2f7; --card-bg: #ffffff; --text-main: #000000; --nav-bg: rgba(255,255,255,0.85); --border: #d1d1d6;
+            --bg: #121212; --card: #1e1e1e; --text: #ffffff; --accent: #0a84ff; --nav-bg: #1c1c1e;
         }
-        [data-theme="dark"] {
-            --bg: #000000; --card-bg: #1c1c1e; --text-main: #ffffff; --nav-bg: rgba(28,28,30,0.85); --border: #38383a;
+        body.light {
+            --bg: #f2f2f7; --card: #ffffff; --text: #000000; --accent: #007aff; --nav-bg: #ffffff;
         }
-        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; background: var(--bg); color: var(--text-main); transition: 0.3s; user-select: none; }
-        .tab-content { display: none; padding: 20px; padding-top: 50px; padding-bottom: 120px; }
-        .active { display: block !important; }
-        .card { background: var(--card-bg); padding: 25px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; text-align: center; }
-        .balance-val { font-size: 42px; font-weight: 800; margin: 10px 0; letter-spacing: -1px; }
-        .type-selector { display: flex; gap: 10px; margin-bottom: 20px; background: #e5e5ea; padding: 4px; border-radius: 12px; }
-        [data-theme="dark"] .type-selector { background: #38383a; }
-        .type-btn { flex: 1; padding: 12px; border: none; border-radius: 9px; font-weight: 600; background: transparent; color: var(--ios-gray); cursor: pointer; transition: 0.2s; }
-        .active-exp { background: var(--card-bg) !important; color: var(--ios-red) !important; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .active-inc { background: var(--card-bg) !important; color: var(--ios-green) !important; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        input, select { width: 100%; padding: 16px; margin: 8px 0; border: none; border-radius: 14px; font-size: 17px; background: var(--card-bg); color: var(--text-main); box-sizing: border-box; outline: none; }
-        .btn-save { background: var(--ios-blue); color: white; border: none; width: 100%; padding: 18px; border-radius: 16px; font-weight: bold; font-size: 18px; margin-top: 10px; active { opacity: 0.7; } }
-        .history-item { background: var(--card-bg); padding: 16px; border-radius: 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-        nav { position: fixed; bottom: 0; width: 100%; background: var(--nav-bg); backdrop-filter: blur(20px); display: flex; border-top: 0.5px solid var(--border); height: 85px; padding-bottom: env(safe-area-inset-bottom); z-index: 1000; }
-        nav button { flex: 1; border: none; background: none; font-size: 11px; color: var(--ios-gray); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.2s; }
-        nav button.active-nav { color: var(--ios-blue); font-weight: 600; }
-        .icon-nav { font-size: 24px; margin-bottom: 4px; }
-        .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; }
-        .switch { position: relative; display: inline-block; width: 51px; height: 31px; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #e9e9ea; transition: .4s; border-radius: 34px; }
-        .slider:before { position: absolute; content: ""; height: 27px; width: 27px; left: 2px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 3px 8px rgba(0,0,0,0.15); }
-        input:checked + .slider { background-color: var(--ios-green); }
-        input:checked + .slider:before { transform: translateX(20px); }
+        body {
+            font-family: -apple-system, sans-serif;
+            background: var(--bg); color: var(--text);
+            margin: 0; padding: 20px 20px 100px 20px;
+            transition: 0.3s;
+        }
+        .screen { display: none; }
+        .active { display: block; }
+        
+        .card { 
+            background: var(--card); border-radius: 12px; padding: 15px; 
+            margin-bottom: 10px; border: 1px solid #33333333;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        input { 
+            width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; 
+            border: 1px solid #444; background: var(--card); color: var(--text); box-sizing: border-box;
+        }
+
+        .btn { 
+            width: 100%; padding: 14px; background: var(--accent); color: white; 
+            border: none; border-radius: 12px; font-weight: bold; margin-top: 10px;
+        }
+
+        /* Навигация снизу */
+        .nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 70px;
+            background: var(--nav-bg); display: flex; justify-content: space-around;
+            align-items: center; border-top: 1px solid #33333333;
+        }
+        .nav-item { background: none; border: none; color: #888; font-size: 12px; cursor: pointer; }
+        .nav-item.active-nav { color: var(--accent); }
+
+        /* Стили для паролей */
+        .group-title { font-size: 18px; font-weight: bold; margin: 15px 0 5px 5px; color: var(--accent); }
+        .pass-row { 
+            padding: 10px 0; border-bottom: 1px solid #33333333; 
+            cursor: pointer; display: flex; justify-content: space-between;
+        }
+        .pass-row:last-child { border-bottom: none; }
+        .hidden-pass { background: #444; color: #444; border-radius: 4px; padding: 0 5px; }
+        .visible-pass { background: none; color: var(--accent); }
     </style>
 </head>
-<body data-theme="light">
-    <div id="home" class="tab-content active">
+<body class="dark">
+
+    <div id="auth-screen" class="screen active">
+        <div style="margin-top: 100px; text-align: center;">
+            <span style="font-size: 64px;">🛡️</span>
+            <h2>SafePass Pro</h2>
+            <input type="password" id="masterKey" placeholder="Ваш секретный код">
+            <button class="btn" onclick="unlock()">ВОЙТИ</button>
+        </div>
+    </div>
+
+    <div id="home-screen" class="screen">
+        <h2>Мои сейфы</h2>
+        <div id="passwordGroups"></div>
+    </div>
+
+    <div id="add-screen" class="screen">
+        <h2>Добавить пароль</h2>
         <div class="card">
-            <div style="color: var(--ios-gray); font-size: 14px; font-weight: 600; text-transform: uppercase;">Мой баланс</div>
-            <div class="balance-val"><span id="totalBalance">0</span> ₴</div>
+            <input type="text" id="siteName" placeholder="Сервис (например: Gmail)">
+            <input type="text" id="siteLogin" placeholder="Логин/Email">
+            <input type="password" id="sitePass" placeholder="Пароль">
+            <button class="btn" onclick="addPassword()">СОХРАНИТЬ</button>
         </div>
-        <div class="type-selector">
-            <button id="btnExp" class="type-btn active-exp" onclick="setType('exp')">Расход</button>
-            <button id="btnInc" class="type-btn" onclick="setType('inc')">Доход</button>
-        </div>
-        <input type="number" id="amount" placeholder="0 ₴" inputmode="decimal">
-        <select id="catSelect">
-            <option>🛒 Продукты</option><option>🚗 Транспорт</option><option>🍕 Еда вне дома</option>
-            <option>🏠 Жилье</option><option>🍿 Досуг</option><option>💰 Зарплата</option><option>🎁 Подарок</option>
-        </select>
-        <button class="btn-save" onclick="saveData()">Добавить запись</button>
     </div>
 
-    <div id="history" class="tab-content">
-        <h2 style="margin-left: 5px;">История</h2>
-        <div id="listHistory"></div>
-    </div>
-
-    <div id="settings" class="tab-content">
-        <h2 style="margin-left: 5px;">Настройки</h2>
+    <div id="settings-screen" class="screen">
+        <h2>Настройки</h2>
         <div class="card">
-            <div class="toggle-row">
-                <span>Темная тема</span>
-                <label class="switch"><input type="checkbox" id="themeToggle" onclick="toggleTheme()"><span class="slider"></span></label>
-            </div>
-            <hr style="border: 0.5px solid var(--border); margin: 15px 0;">
-            <button onclick="clearAllData()" style="color: var(--ios-red); border: none; background: none; font-size: 16px; width: 100%; text-align: left; padding: 5px 0;">🗑 Удалить все данные</button>
+            <p>Тема оформления</p>
+            <button class="btn" style="background: #555;" onclick="toggleTheme()">Сменить тему Светлая/Темная</button>
         </div>
+        <button class="btn" style="background: #ff453a; margin-top: 50px;" onclick="location.reload()">Выйти и заблокировать</button>
     </div>
 
-    <nav>
-        <button onclick="showTab('home')" id="nav-home" class="active-nav"><span class="icon-nav">💸</span>Обзор</button>
-        <button onclick="showTab('history')" id="nav-history"><span class="icon-nav">📊</span>История</button>
-        <button onclick="showTab('settings')" id="nav-settings"><span class="icon-nav">⚙️</span>Настройки</button>
+    <nav class="nav" id="bottom-nav" style="display: none;">
+        <button class="nav-item active-nav" onclick="showScreen('home-screen', this)">🏠<br>Главная</button>
+        <button class="nav-item" onclick="showScreen('add-screen', this)">➕<br>Добавить</button>
+        <button class="nav-item" onclick="showScreen('settings-screen', this)">⚙️<br>Настройки</button>
     </nav>
 
     <script>
-        let db = JSON.parse(localStorage.getItem('money_db_v1')) || [];
-        let currentType = 'exp';
+        let passwords = JSON.parse(localStorage.getItem('safe_v2') || '[]');
 
-        function setType(t) {
-            currentType = t;
-            document.getElementById('btnExp').className = 'type-btn' + (t==='exp' ? ' active-exp' : '');
-            document.getElementById('btnInc').className = 'type-btn' + (t==='inc' ? ' active-inc' : '');
-        }
-
-        function showTab(id) {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active-nav'));
-            document.getElementById('nav-' + id).classList.add('active-nav');
-            if(id === 'history') renderHistory();
-        }
-
-        function saveData() {
-            const amt = document.getElementById('amount').value;
-            if(!amt || amt <= 0) return;
-            const entry = {
-                amount: parseFloat(amt),
-                category: document.getElementById('catSelect').value,
-                type: currentType,
-                date: new Date().toLocaleDateString('ru-RU', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'})
-            };
-            db.unshift(entry);
-            localStorage.setItem('money_db_v1', JSON.stringify(db));
-            document.getElementById('amount').value = '';
-            updateBalance();
-            if ('vibrate' in navigator) navigator.vibrate(10); // Легкая вибрация
-            alert('Запись добавлена');
-        }
-
-        function updateBalance() {
-            let total = 0;
-            db.forEach(i => total += (i.type === 'inc' ? i.amount : -i.amount));
-            document.getElementById('totalBalance').innerText = total.toLocaleString();
-        }
-
-        function renderHistory() {
-            const container = document.getElementById('listHistory');
-            if(db.length === 0) { container.innerHTML = '<p style="text-align:center; color:gray;">Тут пока пусто</p>'; return; }
-            container.innerHTML = db.map(i => `
-                <div class="history-item">
-                    <div style="text-align: left;">
-                        <div style="font-weight: 600;">${i.category}</div>
-                        <div style="font-size: 12px; color: var(--ios-gray);">${i.date}</div>
-                    </div>
-                    <div style="font-weight: 700; color: ${i.type==='inc'?'var(--ios-green)':'var(--ios-red)'}">
-                        ${i.type==='inc'?'+':'-'} ${i.amount} ₴
-                    </div>
-                </div>`).join('');
-        }
-
-        function toggleTheme() {
-            const theme = document.getElementById('themeToggle').checked ? 'dark' : 'light';
-            document.body.setAttribute('data-theme', theme);
-            localStorage.setItem('user_theme', theme);
-        }
-
-        function clearAllData() {
-            if(confirm('Вы уверены, что хотите удалить все записи?')) {
-                localStorage.removeItem('money_db_v1');
-                db = [];
-                updateBalance();
-                renderHistory();
+        function unlock() {
+            if (document.getElementById('masterKey').value.length > 0) {
+                document.getElementById('auth-screen').classList.remove('active');
+                document.getElementById('home-screen').classList.add('active');
+                document.getElementById('bottom-nav').style.display = 'flex';
+                render();
             }
         }
 
-        // Инициализация темы и баланса
-        updateBalance();
-        const savedTheme = localStorage.getItem('user_theme') || 'light';
-        document.body.setAttribute('data-theme', savedTheme);
-        document.getElementById('themeToggle').checked = (savedTheme === 'dark');
+        function showScreen(screenId, btn) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active-nav'));
+            btn.classList.add('active-nav');
+        }
 
-        // Регистрация оффлайн режима
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js').catch(err => console.log('SW error', err));
+        function addPassword() {
+            const name = document.getElementById('siteName').value.trim();
+            const login = document.getElementById('siteLogin').value.trim();
+            const pass = document.getElementById('sitePass').value;
+
+            if (name && pass) {
+                passwords.push({ name, login, pass, id: Date.now() });
+                localStorage.setItem('safe_v2', JSON.stringify(passwords));
+                alert("Сохранено!");
+                document.getElementById('siteName').value = "";
+                document.getElementById('sitePass').value = "";
+                render();
+                showScreen('home-screen', document.querySelectorAll('.nav-item')[0]);
+            }
+        }
+
+        function render() {
+            const container = document.getElementById('passwordGroups');
+            container.innerHTML = "";
+            
+            // Сортировка и группировка по названию (приводим к нижнему регистру для сравнения)
+            const groups = {};
+            passwords.forEach(p => {
+                const key = p.name.toUpperCase();
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(p);
             });
+
+            for (let name in groups) {
+                let groupHTML = `<div class="group-title">${name}</div><div class="card">`;
+                groups[name].forEach(item => {
+                    groupHTML += `
+                        <div class="pass-row" onclick="togglePass(this)">
+                            <div>
+                                <small style="color:gray">${item.login || 'нет логина'}</small><br>
+                                <span class="pass-text hidden-pass">${item.pass}</span>
+                            </div>
+                            <span style="font-size:12px">👁️</span>
+                        </div>
+                    `;
+                });
+                groupHTML += `</div>`;
+                container.innerHTML += groupHTML;
+            }
+        }
+
+        function togglePass(el) {
+            const span = el.querySelector('.pass-text');
+            span.classList.toggle('hidden-pass');
+            span.classList.toggle('visible-pass');
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light');
         }
     </script>
 </body>
