@@ -3,175 +3,252 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>SafePass Pro</title>
+    <title>Safe Vault Pro</title>
     <style>
-        :root {
-            --bg: #121212; --card: #1e1e1e; --text: #ffffff; --accent: #0a84ff; --nav-bg: #1c1c1e;
-        }
-        body.light {
-            --bg: #f2f2f7; --card: #ffffff; --text: #000000; --accent: #007aff; --nav-bg: #ffffff;
-        }
-        body {
-            font-family: -apple-system, sans-serif;
-            background: var(--bg); color: var(--text);
-            margin: 0; padding: 20px 20px 100px 20px;
-            transition: 0.3s;
-        }
+        :root { --bg: #000; --txt: #fff; --card-bg: #111; --brd: #222; --acc: #007AFF; --nav: rgba(0,0,0,0.9); }
+        body.light { --bg: #f2f2f7; --txt: #000; --card-bg: #fff; --brd: #d1d1d6; --acc: #007AFF; --nav: rgba(255,255,255,0.9); }
+
+        body { background: var(--bg); color: var(--txt); font-family: -apple-system, sans-serif; margin: 0; padding: 20px; transition: 0.3s; }
         .screen { display: none; }
         .active { display: block; }
+
+        h1 { font-size: 28px; margin-bottom: 25px; letter-spacing: -1px; }
+        h2 { font-size: 18px; color: var(--acc); margin-bottom: 20px; }
         
-        .card { 
-            background: var(--card); border-radius: 12px; padding: 15px; 
-            margin-bottom: 10px; border: 1px solid #33333333;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        
-        input { 
-            width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; 
-            border: 1px solid #444; background: var(--card); color: var(--text); box-sizing: border-box;
+        input {
+            width: 100%; background: var(--card-bg); border: 1px solid var(--brd);
+            padding: 15px; color: var(--txt); font-size: 16px; border-radius: 12px;
+            outline: none; margin-bottom: 15px; box-sizing: border-box;
         }
 
-        .btn { 
-            width: 100%; padding: 14px; background: var(--accent); color: white; 
-            border: none; border-radius: 12px; font-weight: bold; margin-top: 10px;
+        .btn {
+            width: 100%; background: var(--acc); color: #fff; border: none;
+            border-radius: 12px; padding: 16px; font-weight: bold; cursor: pointer; margin-bottom: 10px;
         }
+        body.light .btn { background: #000; color: #fff; }
 
-        /* Навигация снизу */
+        .card { background: var(--card-bg); border: 1px solid var(--brd); padding: 15px; border-radius: 12px; margin-bottom: 10px; }
+        .card-label { color: #8e8e93; font-size: 11px; text-transform: uppercase; font-weight: bold; }
+        .card-pass { color: var(--acc); font-family: monospace; display: none; font-size: 20px; font-weight: bold; margin-top: 10px; word-break: break-all; }
+
         .nav {
-            position: fixed; bottom: 0; left: 0; width: 100%; height: 70px;
-            background: var(--nav-bg); display: flex; justify-content: space-around;
-            align-items: center; border-top: 1px solid #33333333;
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: var(--nav); border-top: 1px solid var(--brd);
+            display: flex; justify-content: space-around; padding: 10px 0 30px 0; backdrop-filter: blur(10px);
         }
-        .nav-item { background: none; border: none; color: #888; font-size: 12px; cursor: pointer; }
-        .nav-item.active-nav { color: var(--accent); }
-
-        /* Стили для паролей */
-        .group-title { font-size: 18px; font-weight: bold; margin: 15px 0 5px 5px; color: var(--accent); }
-        .pass-row { 
-            padding: 10px 0; border-bottom: 1px solid #33333333; 
-            cursor: pointer; display: flex; justify-content: space-between;
-        }
-        .pass-row:last-child { border-bottom: none; }
-        .hidden-pass { background: #444; color: #444; border-radius: 4px; padding: 0 5px; }
-        .visible-pass { background: none; color: var(--accent); }
+        .nav-btn { background: none; border: none; color: #8e8e93; font-size: 10px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .nav-btn.on { color: var(--acc); }
+        
+        .del-btn { color: #ff3b30; font-size: 11px; margin-top: 10px; cursor: pointer; display: inline-block; }
     </style>
 </head>
-<body class="dark">
+<body id="body-tag">
 
-    <div id="auth-screen" class="screen active">
-        <div style="margin-top: 100px; text-align: center;">
-            <span style="font-size: 64px;">🛡️</span>
-            <h2>SafePass Pro</h2>
-            <input type="password" id="masterKey" placeholder="Ваш секретный код">
-            <button class="btn" onclick="unlock()">ВОЙТИ</button>
+    <div id="scr-reg" class="screen">
+        <div style="margin-top: 15vh; text-align: center;">
+            <h1 id="t-reg-title">Создать профиль</h1>
+            <input type="text" id="reg-nick" placeholder="Никнейм">
+            <input type="password" id="reg-pass" placeholder="Мастер-пароль">
+            <button class="btn" onclick="createProfile()" id="t-reg-btn">СОЗДАТЬ</button>
         </div>
     </div>
 
-    <div id="home-screen" class="screen">
-        <h2>Мои сейфы</h2>
-        <div id="passwordGroups"></div>
+    <div id="scr-auth" class="screen">
+        <div style="margin-top: 20vh; text-align: center;">
+            <h1 id="t-welcome">Vault</h1>
+            <h2 id="display-nick"></h2>
+            <input type="password" id="m-key" placeholder="••••">
+            <button class="btn" onclick="unlock()" id="t-login-btn">ВОЙТИ</button>
+        </div>
     </div>
 
-    <div id="add-screen" class="screen">
-        <h2>Добавить пароль</h2>
+    <div id="scr-list" class="screen">
+        <h1 id="t-title-list">Пароли</h1>
+        <div id="v-list"></div>
+        <div style="height: 100px;"></div>
+    </div>
+
+    <div id="scr-add" class="screen">
+        <h1 id="t-title-add">Новый</h1>
+        <input type="text" id="in-n" placeholder="">
+        <input type="text" id="in-l" placeholder="">
+        <input type="password" id="in-p" placeholder="">
+        <button class="btn" onclick="save()" id="t-save-btn">СОХРАНИТЬ</button>
+    </div>
+
+    <div id="scr-sett" class="screen">
+        <h1 id="t-title-sett">Настройки</h1>
         <div class="card">
-            <input type="text" id="siteName" placeholder="Сервис (например: Gmail)">
-            <input type="text" id="siteLogin" placeholder="Логин/Email">
-            <input type="password" id="sitePass" placeholder="Пароль">
-            <button class="btn" onclick="addPassword()">СОХРАНИТЬ</button>
+            <div class="card-label">User Profile</div>
+            <div id="sett-nick" style="font-size: 20px; font-weight: bold;">---</div>
         </div>
+        <button class="btn" onclick="toggleLang()" id="t-lang-btn">ЯЗЫК: RU</button>
+        <button class="btn" onclick="toggleTheme()" id="t-theme-btn">ТЕМА</button>
     </div>
 
-    <div id="settings-screen" class="screen">
-        <h2>Настройки</h2>
-        <div class="card">
-            <p>Тема оформления</p>
-            <button class="btn" style="background: #555;" onclick="toggleTheme()">Сменить тему Светлая/Темная</button>
-        </div>
-        <button class="btn" style="background: #ff453a; margin-top: 50px;" onclick="location.reload()">Выйти и заблокировать</button>
-    </div>
-
-    <nav class="nav" id="bottom-nav" style="display: none;">
-        <button class="nav-item active-nav" onclick="showScreen('home-screen', this)">🏠<br>Главная</button>
-        <button class="nav-item" onclick="showScreen('add-screen', this)">➕<br>Добавить</button>
-        <button class="nav-item" onclick="showScreen('settings-screen', this)">⚙️<br>Настройки</button>
+    <nav class="nav" id="menu" style="display: none;">
+        <button class="nav-btn on" id="b-list" onclick="go('scr-list', this)">СПИСОК</button>
+        <button class="nav-btn" id="b-add" onclick="go('scr-add', this)">ДОДАТИ</button>
+        <button class="nav-btn" id="b-sett" onclick="go('scr-sett', this)">НАСТРОЙКИ</button>
+        <button class="nav-btn" onclick="location.reload()" id="t-lock">ВИХІД</button>
     </nav>
 
     <script>
-        let passwords = JSON.parse(localStorage.getItem('safe_v2') || '[]');
+        const langs = {
+            ru: {
+                welcome: "С возвращением,", login: "ВОЙТИ", list: "СПИСОК", add: "ДОДАТИ", sett: "НАСТРОЙКИ",
+                save: "СОХРАНИТЬ", lock: "ВИХІД", title_list: "Пароли", title_add: "Новый", title_sett: "Настройки",
+                label_n: "Сервис", label_l: "Логин", label_p: "Пароль", del: "УДАЛИТЬ", confirm: "Удалить?", 
+                lang_btn: "ЯЗЫК: RU", theme_dark: "ТЕМА: ТЕМНАЯ", theme_light: "ТЕМА: СВЕТЛАЯ", reg_t: "Создать профиль", reg_b: "СОЗДАТЬ"
+            },
+            en: {
+                welcome: "Welcome back,", login: "LOGIN", list: "LIST", add: "ADD", sett: "SETTINGS",
+                save: "SAVE", lock: "EXIT", title_list: "Passwords", title_add: "New Entry", title_sett: "Settings",
+                label_n: "Service", label_l: "Login", label_p: "Password", del: "DELETE", confirm: "Delete?", 
+                lang_btn: "LANG: EN", theme_dark: "THEME: DARK", theme_light: "THEME: LIGHT", reg_t: "Create Profile", reg_b: "CREATE"
+            },
+            ua: {
+                welcome: "З поверненням,", login: "УВІЙТИ", list: "СПИСОК", add: "ДОДАТИ", sett: "НАЛАШТУВАННЯ",
+                save: "ЗБЕРЕГТИ", lock: "ВИХІД", title_list: "Паролі", title_add: "Новий запис", title_sett: "Налаштування",
+                label_n: "Сервіс", label_l: "Логін", label_p: "Пароль", del: "ВИДАЛИТИ", confirm: "Видалити?", 
+                lang_btn: "МОВА: UA", theme_dark: "ТЕМА: ТЕМНА", theme_light: "ТЕМА: СВІТЛА", reg_t: "Створити профіль", reg_b: "СТВОРИТИ"
+            }
+        };
 
-        function unlock() {
-            if (document.getElementById('masterKey').value.length > 0) {
-                document.getElementById('auth-screen').classList.remove('active');
-                document.getElementById('home-screen').classList.add('active');
-                document.getElementById('bottom-nav').style.display = 'flex';
-                render();
+        let profile = JSON.parse(localStorage.getItem('v_profile') || 'null');
+        let currentLang = localStorage.getItem('v_lang') || 'ru';
+        let currentTheme = localStorage.getItem('v_theme') || 'dark';
+        let db = JSON.parse(localStorage.getItem('vault_v_ultimate') || '[]');
+
+        function init() {
+            applyTheme();
+            if (!profile) {
+                document.getElementById('scr-reg').classList.add('active');
+            } else {
+                document.getElementById('scr-auth').classList.add('active');
+                document.getElementById('display-nick').innerText = profile.nick;
+                document.getElementById('sett-nick').innerText = profile.nick;
             }
         }
 
-        function showScreen(screenId, btn) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(screenId).classList.add('active');
-            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active-nav'));
-            btn.classList.add('active-nav');
+        function createProfile() {
+            const nick = document.getElementById('reg-nick').value;
+            const pass = document.getElementById('reg-pass').value;
+            if (nick && pass) {
+                profile = { nick, pass };
+                localStorage.setItem('v_profile', JSON.stringify(profile));
+                location.reload();
+            }
         }
 
-        function addPassword() {
-            const name = document.getElementById('siteName').value.trim();
-            const login = document.getElementById('siteLogin').value.trim();
-            const pass = document.getElementById('sitePass').value;
+        function unlock() {
+            const pass = document.getElementById('m-key').value;
+            if (profile && pass === profile.pass) {
+                document.getElementById('scr-auth').classList.remove('active');
+                document.getElementById('scr-list').classList.add('active');
+                document.getElementById('menu').style.display = 'flex';
+                updateUI();
+            } else {
+                alert("Wrong Password!");
+            }
+        }
 
-            if (name && pass) {
-                passwords.push({ name, login, pass, id: Date.now() });
-                localStorage.setItem('safe_v2', JSON.stringify(passwords));
-                alert("Сохранено!");
-                document.getElementById('siteName').value = "";
-                document.getElementById('sitePass').value = "";
-                render();
-                showScreen('home-screen', document.querySelectorAll('.nav-item')[0]);
+        function applyTheme() {
+            const body = document.getElementById('body-tag');
+            if (currentTheme === 'light') body.classList.add('light');
+            else body.classList.remove('light');
+            updateUI();
+        }
+
+        function toggleTheme() {
+            currentTheme = (currentTheme === 'dark') ? 'light' : 'dark';
+            localStorage.setItem('v_theme', currentTheme);
+            applyTheme();
+        }
+
+        function updateUI() {
+            const t = langs[currentLang];
+            document.getElementById('t-welcome').innerText = t.welcome;
+            document.getElementById('t-login-btn').innerText = t.login;
+            document.getElementById('b-list').innerText = t.list;
+            document.getElementById('b-add').innerText = t.add;
+            document.getElementById('b-sett').innerText = t.sett;
+            document.getElementById('t-lock').innerText = t.lock;
+            document.getElementById('t-save-btn').innerText = t.save;
+            document.getElementById('t-title-list').innerText = t.title_list;
+            document.getElementById('t-title-add').innerText = t.title_add;
+            document.getElementById('t-title-sett').innerText = t.title_sett;
+            document.getElementById('t-lang-btn').innerText = t.lang_btn;
+            document.getElementById('t-reg-title').innerText = t.reg_t;
+            document.getElementById('t-reg-btn').innerText = t.reg_b;
+            document.getElementById('t-theme-btn').innerText = (currentTheme === 'dark') ? t.theme_dark : t.theme_light;
+            
+            document.getElementById('in-n').placeholder = t.label_n;
+            document.getElementById('in-l').placeholder = t.label_l;
+            document.getElementById('in-p').placeholder = t.label_p;
+            render();
+        }
+
+        function toggleLang() {
+            const seq = ['ru', 'en', 'ua'];
+            currentLang = seq[(seq.indexOf(currentLang) + 1) % 3];
+            localStorage.setItem('v_lang', currentLang);
+            updateUI();
+        }
+
+        function save() {
+            const n = document.getElementById('in-n').value, l = document.getElementById('in-l').value, p = document.getElementById('in-p').value;
+            if (n && p) {
+                db.push({ n, l, p, id: Date.now() });
+                localStorage.setItem('vault_v_ultimate', JSON.stringify(db));
+                document.getElementById('in-n').value = ''; document.getElementById('in-l').value = ''; document.getElementById('in-p').value = '';
+                go('scr-list', document.getElementById('b-list'));
             }
         }
 
         function render() {
-            const container = document.getElementById('passwordGroups');
-            container.innerHTML = "";
-            
-            // Сортировка и группировка по названию (приводим к нижнему регистру для сравнения)
-            const groups = {};
-            passwords.forEach(p => {
-                const key = p.name.toUpperCase();
-                if (!groups[key]) groups[key] = [];
-                groups[key].push(p);
+            const cont = document.getElementById('v-list');
+            cont.innerHTML = '';
+            db.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+                    <div onclick="const p=this.querySelector('.card-pass'); p.style.display=(p.style.display==='block'?'none':'block')">
+                        <div class="card-label">${item.n}</div>
+                        <div style="font-size:18px">${item.l || '---'}</div>
+                        <div class="card-pass">${item.p}</div>
+                    </div>
+                    <div class="del-btn" onclick="del(${item.id})">${langs[currentLang].del}</div>
+                `;
+                cont.appendChild(div);
             });
+        }
 
-            for (let name in groups) {
-                let groupHTML = `<div class="group-title">${name}</div><div class="card">`;
-                groups[name].forEach(item => {
-                    groupHTML += `
-                        <div class="pass-row" onclick="togglePass(this)">
-                            <div>
-                                <small style="color:gray">${item.login || 'нет логина'}</small><br>
-                                <span class="pass-text hidden-pass">${item.pass}</span>
-                            </div>
-                            <span style="font-size:12px">👁️</span>
-                        </div>
-                    `;
-                });
-                groupHTML += `</div>`;
-                container.innerHTML += groupHTML;
+        function del(id) {
+            if(confirm(langs[currentLang].confirm)) {
+                db = db.filter(x => x.id !== id);
+                localStorage.setItem('vault_v_ultimate', JSON.stringify(db));
+                render();
             }
         }
 
-        function togglePass(el) {
-            const span = el.querySelector('.pass-text');
-            span.classList.toggle('hidden-pass');
-            span.classList.toggle('visible-pass');
+        function go(id, btn) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('on'));
+            btn.classList.add('on');
+            render();
         }
 
-        function toggleTheme() {
-            document.body.classList.toggle('light');
-        }
+        document.onkeydown = (e) => {
+            if(e.key === 'Enter') {
+                if(document.getElementById('scr-reg').classList.contains('active')) createProfile();
+                else if(document.getElementById('scr-auth').classList.contains('active')) unlock();
+                else if(document.getElementById('scr-add').classList.contains('active')) save();
+            }
+        };
+
+        init();
     </script>
 </body>
 </html>
